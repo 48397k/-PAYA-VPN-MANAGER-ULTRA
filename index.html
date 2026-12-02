@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PAYA VPN MANAGER ULTRA</title>
+    <link rel="stylesheet" href="{{ base_path }}/style.css">
+</head>
+<body data-base="{{ base_path }}">
+
+<div id="loginScreen" class="login-screen">
+    <div class="login-card">
+        <div class="logo">P</div>
+        <h1>PAYA VPN</h1>
+        <p>ULTRA MANAGEMENT PANEL</p>
+
+        <form id="loginForm">
+            <label>نام کاربری</label>
+            <input id="loginUsername" required autocomplete="username">
+
+            <label>رمز عبور</label>
+            <input id="loginPassword" type="password"
+                   required autocomplete="current-password">
+
+            <button type="submit">ورود به پنل</button>
+            <div id="loginError" class="error"></div>
+        </form>
+    </div>
+</div>
+
+<div id="dashboard" class="hidden">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="logo">P</div>
+            <div>
+                <strong>PAYA VPN</strong>
+                <small>MANAGER ULTRA</small>
+            </div>
+        </div>
+
+        <nav>
+            <button class="nav active" data-page="overview">◈ داشبورد</button>
+            <button class="nav" data-page="users">♙ کاربران VPN</button>
+            <button class="nav" data-page="engine">⚙ موتور VPN</button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <span class="online-dot"></span>
+            <span>پنل مدیریت فعال</span>
+            <button id="logoutBtn" class="logout">خروج</button>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <h2 id="pageTitle">داشبورد</h2>
+                <p>مدیریت سرور PAYA</p>
+            </div>
+            <div class="admin-label">ADMIN</div>
+        </header>
+
+        <section id="overview" class="page">
+
+            <div class="welcome">
+                <div>
+                    <h2>خوش آمدید 👋</h2>
+                    <p>مدیریت هوشمند سرویس VPN شما</p>
+                </div>
+                <button class="refresh" onclick="loadStatus()">↻ بروزرسانی</button>
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <span>وضعیت sing-box</span>
+                    <strong id="engineStatus">...</strong>
+                    <small>وضعیت سرویس</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>کاربران ثبت‌شده</span>
+                    <strong id="userCount">0</strong>
+                    <small>در دیتابیس پنل</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>CPU</span>
+                    <strong id="cpu">0%</strong>
+                    <small>مصرف پردازنده</small>
+                </div>
+
+                <div class="stat-card">
+                    <span>RAM</span>
+                    <strong id="ram">0%</strong>
+                    <small>مصرف حافظه</small>
+                </div>
+            </div>
+
+            <div class="content-card">
+                <h3>اطلاعات سرور</h3>
+                <div class="info-grid">
+                    <div>سیستم عامل <strong id="os">-</strong></div>
+                    <div>آدرس IP <strong id="ip">-</strong></div>
+                    <div>فضای دیسک <strong id="disk">-</strong></div>
+                    <div>وضعیت پنل <strong class="green">فعال</strong></div>
+                </div>
+            </div>
+
+            <div class="content-card">
+                <h3>آخرین وضعیت موتور VPN</h3>
+                <div id="engineMessage">در حال دریافت اطلاعات...</div>
+            </div>
+        </section>
+
+        <section id="users" class="page hidden">
+
+            <div class="section-head">
+                <div>
+                    <h2>مدیریت کاربران</h2>
+                    <p>ساخت و مدیریت کاربران VLESS موجود در sing-box</p>
+                </div>
+                <button id="showAddUser">+ کاربر جدید</button>
+            </div>
+
+            <div id="addUserBox" class="content-card hidden">
+                <h3>ایجاد کاربر VPN</h3>
+
+                <form id="addUserForm">
+                    <label>نام کاربر</label>
+                    <input id="newUsername" required maxlength="64"
+                           placeholder="مثلاً user001">
+
+                    <label>Inbound</label>
+                    <select id="inboundSelect" required></select>
+
+                    <label>Flow</label>
+                    <select id="newFlow">
+                        <option value="">بدون Flow</option>
+                        <option value="xtls-rprx-vision">xtls-rprx-vision</option>
+                    </select>
+
+                    <label>محدودیت حجم (GB)؛ صفر یعنی نامحدود</label>
+                    <input id="newLimit" type="number" min="0" value="0">
+
+                    <label>تاریخ انقضا (اختیاری)</label>
+                    <input id="newExpiry" type="date">
+
+                    <button type="submit">ساخت کاربر</button>
+                </form>
+            </div>
+
+            <div class="content-card">
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>نام کاربر</th>
+                                <th>UUID</th>
+                                <th>Inbound</th>
+                                <th>حجم</th>
+                                <th>انقضا</th>
+                                <th>عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTable">
+                            <tr><td colspan="6">در حال بارگذاری...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="engine" class="page hidden">
+            <div class="content-card">
+                <h2>مدیریت موتور VPN</h2>
+                <p>موتور فعلی سرور حفظ می‌شود.</p>
+
+                <div class="engine-box">
+                    <span>sing-box</span>
+                    <strong id="engineStatus2">...</strong>
+                </div>
+
+                <div class="engine-actions">
+                    <button id="restartEngine">راه‌اندازی مجدد</button>
+                    <button id="refreshInbounds" class="secondary">
+                        دریافت Inboundها
+                    </button>
+                </div>
+
+                <h3>Inboundهای VLESS</h3>
+                <div id="inboundsList">در حال بارگذاری...</div>
+            </div>
+        </section>
+
+        <footer>PAYA VPN MANAGER ULTRA</footer>
+    </main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="{{ base_path }}/app.js"></script>
+</body>
+</html>
