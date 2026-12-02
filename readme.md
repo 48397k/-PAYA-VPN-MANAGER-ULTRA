@@ -172,9 +172,8 @@ Replace `YOUR\_USERNAME` and `YOUR\_REPOSITORY` with your GitHub details.
 
 ```bash
 
-cd /opt
 
-curl -fL "https://github.com/YOUR\_USERNAME/YOUR\_REPOSITORY/archive/refs/heads/main.zip" -o paya-vpn-manager.zip
+cd /opt curl -L "https://github.com/48397k/-PAYA-VPN-MANAGER-ULTRA/archive/refs/heads/main.zip" -o paya-vpn-manager.zip
 
 ```
 
